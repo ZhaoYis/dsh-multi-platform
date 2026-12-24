@@ -1,0 +1,9 @@
+token: "{{ rke2_token }}"
+node-name: "{{ rke2_node_name }}"
+tls-san:
+  - "{{ rke2_api_endpoint }}"
+cni: cilium
+cluster-cidr: "{{ rke2_cluster_cidr }}"
+service-cidr: "{{ rke2_service_cidr }}"
+secrets-encryption: true
+write-kubeconfig-mode: "0600"
