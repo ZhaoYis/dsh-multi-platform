@@ -1,0 +1,69 @@
+---
+- name: Validate role-specific inputs
+  ansible.builtin.assert:
+    that:
+      - rke2_node_name is defined
+      - rke2_role in ["server", "agent"]
+      - (rke2_role != "agent") or (rke2_server_url is defined)
+      - (rke2_role != "server") or (rke2_cluster_cidr is defined and rke2_service_cidr is defined and rke2_api_endpoint is defined)
+      - (rke2_role != "server") or (rke2_bootstrap | default(false)) or (rke2_server_url is defined)
+    fail_msg: "A joining server/agent requires rke2_server_url; the bootstrap server must be explicitly marked."
+
+- name: Create RKE2 configuration directory
+  ansible.builtin.file:
+    path: /etc/rancher/rke2
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: Render RKE2 server config
+  ansible.builtin.template:
+    src: config-server.yaml.j2
+    dest: /etc/rancher/rke2/config.yaml
+    owner: root
+    group: root
+    mode: "0600"
+  when: rke2_role == "server"
+  notify: Restart rke2-server
+
+- name: Render RKE2 agent config
+  ansible.builtin.template:
+    src: config-agent.yaml.j2
+    dest: /etc/rancher/rke2/config.yaml
+    owner: root
+    group: root
+    mode: "0600"
+  when: rke2_role == "agent"
+  notify: Restart rke2-agent
+
+- name: Download RKE2 installer
+  ansible.builtin.get_url:
+    url: https://get.rke2.io
+    dest: /usr/local/src/rke2-install.sh
+    owner: root
+    group: root
+    mode: "0700"
+    validate_certs: true
+
+- name: Install pinned RKE2 release
+  ansible.builtin.command: /usr/local/src/rke2-install.sh
+  environment:
+    INSTALL_RKE2_VERSION: "{{ rke2_version }}"
+    INSTALL_RKE2_TYPE: "{{ rke2_role }}"
+  args:
+    creates: "/usr/local/bin/rke2"
+
+- name: Enable and start RKE2 server
+  ansible.builtin.systemd:
+    name: rke2-server
+    enabled: true
+    state: started
+  when: rke2_role == "server"
+
+- name: Enable and start RKE2 agent
+  ansible.builtin.systemd:
+    name: rke2-agent
+    enabled: true
+    state: started
+  when: rke2_role == "agent"

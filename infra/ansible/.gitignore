@@ -1,0 +1,6 @@
+# Private host inventories and encrypted variable files
+inventory/hosts.yml
+inventory/hosts.private.yml
+group_vars/**/vault.yml
+*.retry
+.vault-pass

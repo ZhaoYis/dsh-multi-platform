@@ -1,0 +1,49 @@
+---
+- name: Validate RKE2 bootstrap inputs
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Require a pinned RKE2 version and strong cluster token
+      ansible.builtin.assert:
+        that:
+          - rke2_version is defined
+          - rke2_version is match('^v[0-9]+\\.[0-9]+\\.[0-9]+\\+rke2r[0-9]+$')
+          - rke2_token is defined
+          - rke2_token | length >= 32
+          - rke2_node_name is defined
+          - rke2_role in ["server", "agent"]
+          - (rke2_role != "agent") or (rke2_server_url is defined)
+          - (rke2_role != "server") or (rke2_bootstrap | default(false)) or (rke2_server_url is defined)
+        fail_msg: "Pin RKE2, provide a Vault-backed token, and configure each joining node's supervisor URL."
+
+- name: Bootstrap one first server for each independent cluster
+  hosts: all
+  become: true
+  gather_facts: true
+  serial: 1
+  roles:
+    - role: rke2
+      when:
+        - rke2_role == "server"
+        - rke2_bootstrap | default(false) | bool
+
+- name: Join remaining RKE2 server nodes
+  hosts: all
+  become: true
+  gather_facts: true
+  serial: 1
+  roles:
+    - role: rke2
+      when:
+        - rke2_role == "server"
+        - not (rke2_bootstrap | default(false) | bool)
+
+- name: Join RKE2 agent nodes after their cluster server is ready
+  hosts: all
+  become: true
+  gather_facts: true
+  serial: 1
+  roles:
+    - role: rke2
+      when:
+        - rke2_role == "agent"

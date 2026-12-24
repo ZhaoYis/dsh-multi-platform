@@ -1,0 +1,6 @@
+apiVersion: v2
+name: tenant-harness
+description: Per-tenant DeepSeek Harness runtime with baseline Kubernetes isolation controls
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
