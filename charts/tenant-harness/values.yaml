@@ -1,0 +1,56 @@
+tenant:
+  id: alice
+  labels: {}
+
+image:
+  repository: registry.example.invalid/deepseek-harness
+  digest: ""
+  pullPolicy: IfNotPresent
+
+replicaCount: 1
+containerPort: 8080
+service:
+  port: 8080
+
+runtimeClassName: "" # Set to kata only after RuntimeClass and node capability validation.
+
+resources:
+  requests:
+    cpu: "1"
+    memory: 2Gi
+  limits:
+    cpu: "2"
+    memory: 4Gi
+
+storage:
+  enabled: true
+  className: ""
+  size: 20Gi
+  accessModes:
+    - ReadWriteOnce
+  mountPath: /workspace
+
+security:
+  runAsUser: 10001
+  runAsGroup: 10001
+  fsGroup: 10001
+
+quota:
+  requestsCpu: "1"
+  limitsCpu: "2"
+  requestsMemory: 2Gi
+  limitsMemory: 4Gi
+  requestsStorage: 20Gi
+  pods: "3"
+  services: "2"
+  pvc: "1"
+
+network:
+  dnsNamespace: kube-system
+  gatewayNamespace: platform-egress
+  gatewayPort: 8443
+
+podAnnotations: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}
