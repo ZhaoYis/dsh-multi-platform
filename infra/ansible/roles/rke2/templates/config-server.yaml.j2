@@ -1,5 +1,8 @@
 token: "{{ rke2_token }}"
 node-name: "{{ rke2_node_name }}"
+{% if not rke2_bootstrap | default(false) %}
+server: "{{ rke2_server_url }}"
+{% endif %}
 tls-san:
   - "{{ rke2_api_endpoint }}"
 cni: cilium
