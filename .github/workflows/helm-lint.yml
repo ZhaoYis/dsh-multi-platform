@@ -1,0 +1,30 @@
+name: Helm chart validation
+
+on:
+  pull_request:
+    paths:
+      - "charts/**"
+      - ".github/workflows/helm-lint.yml"
+  push:
+    branches: ["main"]
+    paths:
+      - "charts/**"
+      - ".github/workflows/helm-lint.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+        with:
+          version: v3.16.4
+      - name: Lint tenant chart
+        run: helm lint charts/tenant-harness
+      - name: Render tenant chart
+        run: |
+          helm template alice charts/tenant-harness             --namespace tenant-alice             --set tenant.id=alice             --set image.repository=registry.example.com/harness             --set image.digest=sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa             > /tmp/tenant-alice.yaml
+          test -s /tmp/tenant-alice.yaml
