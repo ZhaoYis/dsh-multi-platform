@@ -26,10 +26,12 @@ charts/tenant-harness/              Tenant workload chart
 2. Build a disposable lab with 3 RKE2 server nodes and at least 2 workers. Do not bootstrap production clusters before validating restore and upgrade.
 3. Copy `infra/ansible/inventory/hosts.example.yml` to a private inventory file. Never commit host secrets or production addresses.
 4. Pin an approved RKE2 version in inventory/group vars. Store `rke2_token` using Ansible Vault or an external secret manager.
-5. Review the playbook and run syntax checks, then run against the lab only.
-6. Verify Cilium is Ready, DNS works, and baseline NetworkPolicy tests pass.
-7. Validate the tenant chart using the actual Harness image, its writable paths, port and health endpoint.
-8. Run two-tenant isolation tests before any 20-user pilot.
+5. For every independent cluster, mark exactly one first server with `rke2_bootstrap: true`; all joining server nodes must set `rke2_bootstrap: false` and `rke2_server_url` to that cluster's stable HTTPS supervisor endpoint.
+6. Review the playbook and run syntax checks, then run against the lab only. Start each cluster's bootstrap server before its joining servers and agents.
+7. Verify Cilium is Ready, DNS works, and baseline NetworkPolicy tests pass.
+8. Validate the tenant chart using the actual Harness image, its writable paths, port and health endpoint.
+9. Create tenant Namespaces through the platform controller with the Restricted Pod Security labels before installing the chart. The chart intentionally does not create or own Namespace objects.
+10. Run two-tenant isolation tests before any 20-user pilot.
 
 ## RKE2/Cilium notes
 
@@ -49,6 +51,7 @@ References:
 - Confirm the NAS CSI driver and backend ACL/quota behavior with a dedicated test tenant.
 - Confirm whether Kata is supported on every target node type. The chart defaults to no RuntimeClass until the runtime PoC passes.
 - Configure real image digest, ingress, TLS, storage class and monitoring before production.
+- Verify the Gateway-side ingress policy separately; the tenant chart only governs tenant egress.
 - Test cross-tenant filesystem, network, identity and API access explicitly.
 
 ## Commands
