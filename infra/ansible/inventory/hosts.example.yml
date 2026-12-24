@@ -15,9 +15,12 @@ all:
               ansible_host: 192.0.2.11
               rke2_node_name: mgmt-cp-01
               rke2_role: server
+              rke2_bootstrap: true
               rke2_cluster_cidr: 10.130.0.0/16
               rke2_service_cidr: 10.230.0.0/16
               rke2_api_endpoint: k8s-management.example.invalid
+            # Add mgmt-cp-02/03 with rke2_bootstrap: false and
+            # rke2_server_url: https://k8s-management.example.invalid:9345
     workload_a:
       children:
         workload_a_servers:
@@ -26,9 +29,12 @@ all:
               ansible_host: 192.0.2.21
               rke2_node_name: workload-a-cp-01
               rke2_role: server
+              rke2_bootstrap: true
               rke2_cluster_cidr: 10.120.0.0/16
               rke2_service_cidr: 10.220.0.0/16
               rke2_api_endpoint: k8s-a.example.invalid
+            # Add workload-a-cp-02/03 with rke2_bootstrap: false and
+            # rke2_server_url: https://k8s-a.example.invalid:9345
         workload_a_agents:
           hosts:
             workload-a-worker-01:
