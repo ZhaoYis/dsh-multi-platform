@@ -3,7 +3,11 @@
 {{- end -}}
 
 {{- define "tenant-harness.fullname" -}}
-{{- printf "%s-%s" .Values.tenant.id (include "tenant-harness.name" .) | trunc 63 | trimSuffix "-" -}}
+{{- $tenant := required "tenant.id is required" .Values.tenant.id -}}
+{{- if not (regexMatch "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$" $tenant) -}}
+{{- fail "tenant.id must be a valid lowercase DNS label" -}}
+{{- end -}}
+{{- printf "%s-%s" $tenant (include "tenant-harness.name" .) | trunc 63 | trimSuffix "-" -}}
 {{- end -}}
 
 {{- define "tenant-harness.labels" -}}
