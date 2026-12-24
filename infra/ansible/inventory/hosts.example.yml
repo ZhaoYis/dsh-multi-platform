@@ -5,9 +5,10 @@ all:
     ansible_user: ubuntu
     ansible_become: true
     rke2_version: "v1.XX.Y+rke2rZ" # REQUIRED: pin a currently supported, tested release
-    rke2_token: "{{ vault_rke2_token }}" # define in an encrypted vars file
   children:
     management:
+      vars:
+        rke2_token: "{{ vault_management_rke2_token }}"
       children:
         management_servers:
           hosts:
@@ -22,6 +23,8 @@ all:
             # Add mgmt-cp-02/03 with rke2_bootstrap: false and
             # rke2_server_url: https://k8s-management.example.invalid:9345
     workload_a:
+      vars:
+        rke2_token: "{{ vault_workload_a_rke2_token }}"
       children:
         workload_a_servers:
           hosts:
@@ -43,12 +46,16 @@ all:
               rke2_role: agent
               rke2_server_url: https://k8s-a.example.invalid:9345
     workload_b:
+      vars:
+        rke2_token: "{{ vault_workload_b_rke2_token }}"
       children:
         workload_b_servers:
           hosts: {}
         workload_b_agents:
           hosts: {}
     workload_c:
+      vars:
+        rke2_token: "{{ vault_workload_c_rke2_token }}"
       children:
         workload_c_servers:
           hosts: {}
