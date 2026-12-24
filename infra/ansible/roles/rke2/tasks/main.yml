@@ -6,6 +6,8 @@
       - rke2_role in ["server", "agent"]
       - (rke2_role != "agent") or (rke2_server_url is defined)
       - (rke2_role != "server") or (rke2_cluster_cidr is defined and rke2_service_cidr is defined and rke2_api_endpoint is defined)
+      - (rke2_role != "server") or (rke2_bootstrap | default(false)) or (rke2_server_url is defined)
+    fail_msg: "A joining server/agent requires rke2_server_url; the bootstrap server must be explicitly marked."
 
 - name: Create RKE2 configuration directory
   ansible.builtin.file:
